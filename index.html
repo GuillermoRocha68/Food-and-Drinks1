@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Rocha’s English Class: Food and Drink</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Quicksand', sans-serif; background-color: #fdf6e3; color: #333; }
+        .hidden-section { display: none; }
+        
+        /* Memory Game Styles */
+        .memory-card {
+            width: 100%; aspect-ratio: 1; perspective: 1000px; cursor: pointer;
+        }
+        .memory-card-inner {
+            width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; position: relative;
+        }
+        .memory-card.flipped .memory-card-inner { transform: rotateY(180deg); }
+        .memory-card-front, .memory-card-back {
+            width: 100%; height: 100%; position: absolute; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; border-radius: 0.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); padding: 0.5rem; text-align: center;
+        }
+        .memory-card-front { background-color: #fb923c; color: white; font-size: 2rem; }
+        .memory-card-back { background-color: #fff; transform: rotateY(180deg); font-weight: bold; color: #c2410c; font-size: 1.2rem; border: 2px solid #fb923c; }
+        .matched .memory-card-front { background-color: #4ade80; }
+        .matched .memory-card-back { background-color: #dcfce7; border-color: #4ade80; color: #166534; }
+
+        /* Scrambled Puzzle Styles */
+        #puzzle-container {
+            width: 320px; height: 320px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 2px; background-color: #ccc; border: 4px solid #fb923c; border-radius: 8px; margin: 0 auto;
+        }
+        .puzzle-piece {
+            width: 100%; height: 100%; background-image: url('image8.jpg'); background-size: 320px 320px; cursor: pointer; transition: transform 0.1s;
+        }
+        .puzzle-piece:active { transform: scale(0.95); }
+        
+        /* Sentence Builder Styles */
+        .word-bank-btn, .sentence-slot {
+            transition: all 0.2s;
+        }
+        
+        /* Progress Bar */
+        #progress-fill { transition: width 0.4s ease-in-out; }
+    </style>
+</head>
+<body class="pb-12">
+
+    <!-- Header & Progress -->
+    <header class="bg-orange-500 text-white sticky top-0 z-50 shadow-md">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold truncate">Mr. Rocha’s English Class: Food and Drink</h1>
+            <div id="user-display" class="hidden text-sm md:text-base font-semibold"></div>
+        </div>
+        <div class="w-full bg-orange-200 h-2">
+            <div id="progress-fill" class="bg-green-400 h-2 w-0"></div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto p-4 sm:p-6 mt-6 bg-white rounded-xl shadow-lg border-t-4 border-orange-400 min-h-[60vh]">
+        
+        <!-- Intro Section -->
+        <section id="section-intro" class="active-section">
+            <h2 class="text-3xl font-bold text-orange-600 mb-6 text-center">Welcome to the Worksheet!</h2>
+            <div class="max-w-md mx-auto space-y-4 bg-orange-50 p-6 rounded-lg border border-orange-200">
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">Student Name:</label>
+                    <input type="text" id="student-name" class="w-full p-3 border rounded focus:ring-2 focus:ring-orange-500 outline-none" placeholder="Type your name here...">
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">Date:</label>
+                    <input type="date" id="student-date" class="w-full p-3 border rounded focus:ring-2 focus:ring-orange-500 outline-none">
+                </div>
+                <button onclick="startWorksheet()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-4 rounded shadow mt-4 transition text-lg">Start Activities</button>
+            </div>
+        </section>
+
+        <!-- Activity 1 -->
+        <section id="section-1" class="hidden-section">
+            <h2 class="text-2xl font-bold text-orange-600 mb-4">Activity 1: Vocabulary Introduction</h2>
+            <p class="mb-4 text-gray-700 text-lg">Look at the image and repeat each vocabulary word out loud.</p>
+            <div class="text-center mb-6">
+                <img src="image1.jpg" alt="Food Vocabulary" class="mx-auto rounded-lg shadow-md max-w-full h-auto max-h-80 object-cover" onerror="this.onerror=null; this.src=getSvgPlaceholder('Food Vocabulary (image1.jpg)', '%23fca5a5')">
+            </div>
+            <div class="flex flex-wrap justify-center gap-3 mb-6 text-lg font-semibold text-orange-800">
+                <span class="bg-orange-100 px-4 py-2 rounded-full">Cheese</span>
+                <span class="bg-orange-100 px-4 py-2 rounded-full">Coffee</span>
+                <span class="bg-orange-100 px-4 py-2 rounded-full">Tea</span>
+                <span class="bg-orange-100 px-4 py-2 rounded-full">Soda</span>
+                <span class="bg-orange-100 px-4 py-2 rounded-full">Water</span>
+                <span class="bg-orange-100 px-4 py-2 rounded-full">Steak</span>
+                <span class="bg-orange-100 px-4 py-2 rounded-full">Bread</span>
+                <span class="bg-orange-100 px-4 py-2 rounded-full">Chicken</span>
+            </div>
+            
+            <div class="mt-6 border-t pt-4">
+                <button onclick="checkActivity1()" id="btn-check-1" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 rounded shadow mb-4">Mark as Done</button>
+                <div id="feedback-1" class="font-bold text-lg hidden"></div>
+                <div class="flex justify-between mt-4">
+                    <button disabled class="bg-gray-300 text-gray-500 font-bold py-2 px-4 rounded cursor-not-allowed">Back</button>
+                    <button onclick="navNext()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded shadow">Next Activity</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Activity 2 -->
+        <section id="section-2" class="hidden-section">
+            <h2 class="text-2xl font-bold text-orange-600 mb-4">Activity 2: Identify the Food</h2>
+            <p class="mb-4 text-gray-700">Look at each image and type the correct word. Use the button to show or hide the image.</p>
+            
+            <div class="bg-orange-50 p-4 rounded-lg border border-orange-200 text-center mb-6 max-w-lg mx-auto">
+                <div class="flex justify-between items-center mb-4">
+                    <button onclick="prevAct2Image()" class="bg-gray-200 hover:bg-gray-300 px-3 py-1 rounded font-bold">&larr; Prev</button>
+                    <span id="act2-counter" class="font-bold text-orange-800">Item 1 of 21</span>
+                    <button onclick="nextAct2Image()" class="bg-gray-200 hover:bg-gray-300 px-3 py-1 rounded font-bold">Next &rarr;</button>
+                </div>
+                
+                <button onclick="toggleAct2Image()" class="mb-4 bg-yellow-400 hover:bg-yellow-500 text-yellow-900 font-bold py-1 px-4 rounded shadow text-sm">Show/Hide Image</button>
+                
+                <div id="act2-image-container" class="mb-4 flex justify-center min-h-[200px] items-center">
+                    <img id="act2-img" src="image2.jpg" class="rounded-lg shadow max-h-48 object-cover" onerror="this.onerror=null; this.src=getSvgPlaceholder('image2.jpg', '%23fdba74')">
+                </div>
+                
+                <div class="mt-4">
+                    <label class="block font-bold mb-2 text-gray-700">Type the word:</label>
+                    <input type="text" id="act2-input" class="w-full p-2 border-2 border-orange-300 rounded text-center text-lg font-bold outline-none focus:border-orange-500" placeholder="e.g. apple" onchange="saveAct2Answer()">
+                </div>
+            </div>
+
+            <div class="mt-6 border-t pt-4">
+                <button onclick="checkActivity2()" id="btn-check-2" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 rounded shadow mb-4">Check Answers</button>
+                <div id="feedback-2" class="font-bold text-lg hidden p-3 rounded bg-gray-100"></div>
+                <div class="flex justify-between mt-4">
+                    <button onclick="navPrev()" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded shadow">Back</button>
+                    <button onclick="navNext()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded shadow">Next Activity</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Activity 3 -->
+        <section id="section-3" class="hidden-section">
+            <h2 class="text-2xl font-bold text-orange-600 mb-4">Activity 3: Memorama (Memory Game)</h2>
+            <p class="mb-4 text-gray-700">Find the matching pairs! Match the word with its pair.</p>
+            
+            <div class="mb-4 flex justify-between items-center">
+                <p class="font-bold text-lg text-orange-800">Moves: <span id="memo-moves">0</span></p>
+                <button onclick="initMemorama()" id="btn-reset-memo" class="bg-yellow-400 hover:bg-yellow-500 px-3 py-1 rounded shadow font-bold text-yellow-900">Restart Game</button>
+            </div>
+
+            <div id="memorama-grid" class="grid grid-cols-4 gap-2 sm:gap-4 max-w-lg mx-auto mb-6">
+                <!-- Cards generated by JS -->
+            </div>
+
+            <div class="mt-6 border-t pt-4">
+                <button onclick="checkActivity3()" id="btn-check-3" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 rounded shadow mb-4">Check Status</button>
+                <div id="feedback-3" class="font-bold text-lg hidden p-3 rounded bg-gray-100"></div>
+                <div class="flex justify-between mt-4">
+                    <button onclick="navPrev()" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded shadow">Back</button>
+                    <button onclick="navNext()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded shadow">Next Activity</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Activity 4 -->
+        <section id="section-4" class="hidden-section">
+            <h2 class="text-2xl font-bold text-orange-600 mb-4">Activity 4: Reading Comprehension</h2>
+            <p class="mb-4 text-gray-700">Read the text about Jose Pablo carefully, then answer the questions below.</p>
+            
+            <div class="bg-blue-50 p-5 rounded-lg border border-blue-200 text-gray-800 text-lg leading-relaxed mb-6 shadow-inner">
+                <h3 class="font-bold text-xl mb-2 text-blue-900">Jose Pablo's Favorite Food</h3>
+                <p>
+                    Jose Pablo is a young boy who loves food very much. He lives in a big city with his family. 
+                    Every day for lunch, he usually eats a big <strong>hamburger</strong> with salty <strong>French fries</strong>. 
+                    Sometimes, on the weekends, he prefers to eat a hot cheese <strong>pizza</strong> at his favorite restaurant. 
+                    He always drinks cold <strong>water</strong> or a sweet <strong>soda</strong> with his meals. 
+                    In the afternoon, his mother likes to drink hot <strong>tea</strong> or black <strong>coffee</strong>, but Jose Pablo always drinks water. 
+                    For dinner, his family likes to eat healthy food at home. They usually cook white <strong>rice</strong> with fresh <strong>fish</strong>. 
+                    Jose Pablo thinks the fish is extremely delicious! He enjoys eating with his family every single day. 
+                    Good food makes him very happy and strong.
+                </p>
+            </div>
+
+            <div class="space-y-4 mb-6" id="act4-questions">
+                <div class="p-4 bg-gray-50 rounded border">
+                    <p class="font-bold mb-2">1. What does Jose Pablo usually eat for lunch?</p>
+                    <select class="act4-select w-full p-2 border rounded outline-none focus:ring-2 focus:ring-orange-500">
+                        <option value="">-- Select --</option>
+                        <option value="wrong">Pizza and tea</option>
+                        <option value="correct">A hamburger with French fries</option>
+                        <option value="wrong">Fish and rice</option>
+                    </select>
+                </div>
+                <div class="p-4 bg-gray-50 rounded border">
+                    <p class="font-bold mb-2">2. What does his mother drink in the afternoon?</p>
+                    <select class="act4-select w-full p-2 border rounded outline-none focus:ring-2 focus:ring-orange-500">
+                        <option value="">-- Select --</option>
+                        <option value="correct">Hot tea or black coffee</option>
+                        <option value="wrong">Cold water or sweet soda</option>
+                        <option value="wrong">Orange juice</option>
+                    </select>
+                </div>
+                <div class="p-4 bg-gray-50 rounded border">
+                    <p class="font-bold mb-2">3. What do they eat for dinner?</p>
+                    <select class="act4-select w-full p-2 border rounded outline-none focus:ring-2 focus:ring-orange-500">
+                        <option value="">-- Select --</option>
+                        <option value="wrong">Hamburgers</option>
+                        <option value="wrong">Pizza and soda</option>
+                        <option value="correct">White rice with fresh fish</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-6 border-t pt-4">
+                <button onclick="checkActivity4()" id="btn-check-4" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 rounded shadow mb-4">Check Answers</button>
+                <div id="feedback-4" class="font-bold text-lg hidden p-3 rounded bg-gray-100"></div>
+                <div class="flex justify-between mt-4">
+                    <button onclick="navPrev()" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded shadow">Back</button>
+                    <button onclick="navNext()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded shadow">Next Activity</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Activity 5 -->
+        <section id="section-5" class="hidden-section">
+            <h2 class="text-2xl font-bold text-orange-600 mb-4">Activity 5: Write Sentences</h2>
+            <p class="mb-4 text-gray-700">Look at the images. Write a complete sentence using a verb that matches the image (e.g., eat, drink, cook, cut, buy, serve).</p>
+            
+            <div id="act5-container" class="space-y-6 mb-6">
+                <!-- Generated by JS -->
+            </div>
+
+            <div class="mt-6 border-t pt-4">
+                <button onclick="checkActivity5()" id="btn-check-5" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 rounded shadow mb-4">Check Answers</button>
+                <div id="feedback-5" class="font-bold text-lg hidden p-3 rounded bg-gray-100"></div>
+                <div class="flex justify-between mt-4">
+                    <button onclick="navPrev()" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded shadow">Back</button>
+                    <button onclick="navNext()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded shadow">Next Activity</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Activity 6 -->
+        <section id="section-6" class="hidden-section">
+            <h2 class="text-2xl font-bold text-orange-600 mb-4">Activity 6: Scrambled Image</h2>
+            <p class="mb-4 text-gray-700">Click a button to start the timer and scramble the image. Then, click two pieces to swap them until the image is complete.</p>
+            
+            <div class="text-center mb-4">
+                <button onclick="startPuzzle()" id="btn-start-puzzle" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-6 rounded shadow text-lg">Start Puzzle</button>
+                <p class="font-bold text-xl text-red-600 mt-2 hidden" id="puzzle-timer">Time: <span id="timer-sec">0</span>s</p>
+            </div>
+
+            <div id="puzzle-container" class="mb-6 pointer-events-none opacity-50">
+                <!-- JS generated divs -->
+            </div>
+
+            <div class="mt-6 border-t pt-4">
+                <button onclick="checkActivity6()" id="btn-check-6" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 rounded shadow mb-4">Check Puzzle</button>
+                <div id="feedback-6" class="font-bold text-lg hidden p-3 rounded bg-gray-100"></div>
+                <div class="flex justify-between mt-4">
+                    <button onclick="navPrev()" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded shadow">Back</button>
+                    <button onclick="navNext()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded shadow">Next Activity</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Activity 7 -->
+        <section id="section-7" class="hidden-section">
+            <h2 class="text-2xl font-bold text-orange-600 mb-4">Activity 7: Scrambled Sentences</h2>
+            <p class="mb-4 text-gray-700">Click the words in the correct order to build a simple present tense sentence. Click the 🔊 button to hear the sentence.</p>
+
+            <div id="act7-container" class="space-y-6 mb-6">
+                <!-- Generated by JS -->
+            </div>
+
+            <div class="mt-6 border-t pt-4">
+                <button onclick="checkActivity7()" id="btn-check-7" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 rounded shadow mb-4">Check Answers</button>
+                <div id="feedback-7" class="font-bold text-lg hidden p-3 rounded bg-gray-100"></div>
+                <div class="flex justify-between mt-4">
+                    <button onclick="navPrev()" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded shadow">Back</button>
+                    <button onclick="navNext()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded shadow">Next Activity</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Activity 8 (Self Evaluation) -->
+        <section id="section-8" class="hidden-section">
+            <h2 class="text-2xl font-bold text-orange-600 mb-4">Activity 8: Self-Evaluation</h2>
+            <p class="mb-4 text-gray-700">Please rate your learning experience. (1 = Strongly Disagree, 5 = Strongly Agree)</p>
+            
+            <div class="space-y-6 mb-8 bg-orange-50 p-6 rounded-lg border border-orange-200" id="act8-eval">
+                <div>
+                    <p class="font-bold mb-2">1. I understand the food and drink vocabulary.</p>
+                    <div class="flex gap-4 justify-center items-center flex-wrap">
+                        <label class="flex flex-col items-center cursor-pointer"><input type="radio" name="ev1" value="1" class="w-5 h-5 accent-orange-600"><span>1</span></label>
+                        <label class="flex flex-col items-center cursor-pointer"><input type="radio" name="ev1" value="2" class="w-5 h-5 accent-orange-600"><span>2</span></label>
+                        <label class="flex flex-col items-center cursor-pointer"><input type="radio" name="ev1" value="3" class="w-5 h-5 accent-orange-600"><span>3</span></label>
+                        <label class="flex flex-col items-center cursor-pointer"><input type="radio" name="ev1" value="4" class="w-5 h-5 accent-orange-600"><span>4</span></label>
+                        <label class="flex flex-col items-center cursor-pointer"><input type="radio" name="ev1" value="5" class="w-5 h-5 accent-orange-600"><span>5</span></label>
+                    </div>
+                </div>
+                <div>
+                    <p class="font-bold mb-2">2. I can read and understand short texts about food.</p>
+                    <div class="flex gap-4 justify-center items-center flex-wrap">
+                        <label class="flex flex-col items-center cursor-pointer"><input type="radio" name="ev2" value="1" class="w-5 h-5 accent-orange-600"><span>1</span></label>
+                        <label class="flex flex-col items-center cursor-pointer"><input type="radio" name="ev2" value="2" class="w-5 h-5 accent-orange-600"><span>2</span></label>
+                        <label class="flex flex-col items-center cursor-pointer"><input type="radio" name="ev2" value="3" class="w-5 h-5 accent-orange-600"><span>3</span></label>
+                        <label class="flex flex-col items-center cursor-pointer"><input type="radio" name="ev2" value="4" class="w-5 h-5 accent-orange-600"><span>4</span></label>
+                        <label class="flex flex-col items-center cursor-pointer"><input type="radio" name="ev2" value="5" class="w-5 h-5 accent-orange-600"><span>5</span></label>
+                    </div>
+                </div>
+                <div>
+                    <p class="font-bold mb-2">3. The activities were fun and helped me learn.</p>
+                    <div class="flex gap-4 justify-center items-center flex-wrap">
+                        <label class="flex flex-col items-center cursor-pointer"><input type="radio" name="ev3" value="1" class="w-5 h-5 accent-orange-600"><span>1</span></label>
+                        <label class="flex flex-col items-center cursor-pointer"><input type="radio" name="ev3" value="2" class="w-5 h-5 accent-orange-600"><span>2</span></label>
+                        <label class="flex flex-col items-center cursor-pointer"><input type="radio" name="ev3" value="3" class="w-5 h-5 accent-orange-600"><span>3</span></label>
+                        <label class="flex flex-col items-center cursor-pointer"><input type="radio" name="ev3" value="4" class="w-5 h-5 accent-orange-600"><span>4</span></label>
+                        <label class="flex flex-col items-center cursor-pointer"><input type="radio" name="ev3" value="5" class="w-5 h-5 accent-orange-600"><span>5</span></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 border-t pt-4">
+                <button onclick="checkActivity8()" id="btn-check-8" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 rounded shadow mb-4">Complete Evaluation</button>
+                <div class="flex justify-between mt-4">
+                    <button onclick="navPrev()" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded shadow">Back</button>
+                    <button onclick="submitWorksheet()" id="btn-submit" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded shadow text-lg hidden">Submit Worksheet</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="section-results" class="hidden-section">
+            <h2 class="text-3xl font-bold text-center text-purple-700 mb-2">Worksheet Results</h2>
+            <p id="results-student-info" class="text-center text-lg font-semibold text-gray-600 mb-6"></p>
+
+            <div class="bg-white shadow-lg rounded-xl p-6 border-2 border-purple-200 mb-8">
+                <div class="text-center mb-6">
+                    <p class="text-xl text-gray-700 font-bold">Overall Score</p>
+                    <p id="overall-score-display" class="text-5xl font-black text-purple-600 mt-2">0%</p>
+                </div>
+                
+                <div class="w-full max-w-2xl mx-auto h-64 mb-8">
+                    <canvas id="resultsChart"></canvas>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm md:text-base font-semibold text-gray-700" id="detailed-scores">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <div class="bg-blue-50 shadow-md rounded-xl p-6 border border-blue-200">
+                <h3 class="text-2xl font-bold text-blue-800 mb-4">Personalized Recommendations</h3>
+                <ul id="recommendations-list" class="list-disc pl-5 space-y-3 text-gray-800 text-lg">
+                    <!-- Populated by JS -->
+                </ul>
+            </div>
+            
+            <div class="text-center mt-8">
+                <button onclick="location.reload()" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-8 rounded shadow text-lg">Restart Worksheet</button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Data & State
+        const totalSteps = 8;
+        let currentStep = 0; // 0 = intro, 1-8 = acts, 9 = results
+        
+        let scores = {
+            act1: { correct: 0, total: 1, done: false },
+            act2: { correct: 0, total: 21, done: false },
+            act3: { correct: 0, total: 8, done: false },
+            act4: { correct: 0, total: 3, done: false },
+            act5: { correct: 0, total: 7, done: false },
+            act6: { correct: 0, total: 1, done: false },
+            act7: { correct: 0, total: 8, done: false },
+            act8: { correct: 0, total: 1, done: false } // evaluation
+        };
+
+        // Helper: Generate SVG data URL for broken images
+        function getSvgPlaceholder(text, color) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="${color}"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="24" fill="white" font-weight="bold">${text}</text></svg>`;
+            return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+        }
+
+        // Navigation
+        function updateProgress() {
+            const progress = (currentStep / (totalSteps + 1)) * 100;
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showSection(index) {
+            document.querySelectorAll('section').forEach(sec => sec.classList.add('hidden-section'));
+            if (index === 0) document.getElementById('section-intro').classList.remove('hidden-section');
+            else if (index > 0 && index <= 8) document.getElementById(`section-${index}`).classList.remove('hidden-section');
+            else if (index === 9) document.getElementById('section-results').classList.remove('hidden-section');
+            currentStep = index;
+            updateProgress();
+            scrollToTop();
+        }
+
+        function startWorksheet() {
+            const name = document.getElementById('student-name').value.trim();
+            const date = document.getElementById('student-date').value;
+            if(!name || !date) { alert("Please enter your name and date."); return; }
+            document.getElementById('user-display').textContent = `${name} | ${date}`;
+            document.getElementById('user-display').classList.remove('hidden');
+            showSection(1);
+        }
+
+        function navNext() { if (currentStep < 8) showSection(currentStep + 1); }
+        function navPrev() { if (currentStep > 1) showSection(currentStep - 1); }
+
+        function checkOverallComplete() {
+            // Unhide submit button if evaluation is complete (no longer requires all other activities)
+            if(scores.act8.done) {
+                document.getElementById('btn-submit').classList.remove('hidden');
+            }
+        }
+
+        // --- Activity 1 ---
+        function checkActivity1() {
+            scores.act1.correct = 1;
+            scores.act1.done = true;
+            document.getElementById('btn-check-1').disabled = true;
+            document.getElementById('btn-check-1').classList.replace('bg-green-500', 'bg-gray-400');
+            const fb = document.getElementById('feedback-1');
+            fb.textContent = "Great job practicing! Advance to the next activity.";
+            fb.classList.remove('hidden');
+            fb.classList.add('text-green-600');
+            checkOverallComplete();
+        }
+
+        // --- Activity 2 ---
+        const act2Words = [
+            "apple", "banana", "orange", "strawberry", "milk", "juice", "water", 
+            "tea", "coffee", "bread", "cheese", "meat", "chicken", "fish", "rice", 
+            "pizza", "hamburger", "hotdog", "salad", "soup", "cake"
+        ];
+        let currentAct2Index = 0;
+        let act2Answers = new Array(21).fill("");
+
+        function updateAct2UI() {
+            document.getElementById('act2-counter').textContent = `Item ${currentAct2Index + 1} of 21`;
+            const imgEl = document.getElementById('act2-img');
+            const imgName = `image${currentAct2Index + 2}.jpg`;
+            imgEl.src = imgName;
+            // update placeholder logic in case of missing image is handled by onerror in HTML, but need to re-assign it
+            imgEl.onerror = function() {
+                this.onerror=null; 
+                this.src=getSvgPlaceholder(imgName, '%23fdba74');
+            };
+            document.getElementById('act2-input').value = act2Answers[currentAct2Index];
+            
+            if(scores.act2.done) {
+                document.getElementById('act2-input').disabled = true;
+                if(act2Answers[currentAct2Index].toLowerCase().trim() === act2Words[currentAct2Index]) {
+                    document.getElementById('act2-input').style.borderColor = 'green';
+                } else {
+                    document.getElementById('act2-input').style.borderColor = 'red';
+                }
+            }
+        }
+        function nextAct2Image() { if(currentAct2Index < 20) { currentAct2Index++; updateAct2UI(); } }
+        function prevAct2Image() { if(currentAct2Index > 0) { currentAct2Index--; updateAct2UI(); } }
+        function saveAct2Answer() { act2Answers[currentAct2Index] = document.getElementById('act2-input').value; }
+        function toggleAct2Image() {
+            const img = document.getElementById('act2-image-container');
+            img.style.display = img.style.display === 'none' ? 'flex' : 'none';
+        }
+        function checkActivity2() {
+            saveAct2Answer();
+            let correct = 0;
+            act2Answers.forEach((ans, i) => {
+                if(ans.toLowerCase().trim() === act2Words[i]) correct++;
+            });
+            scores.act2.correct = correct;
+            scores.act2.done = true;
+            
+            document.getElementById('btn-check-2').disabled = true;
+            document.getElementById('btn-check-2').classList.replace('bg-green-500', 'bg-gray-400');
+            const fb = document.getElementById('feedback-2');
+            fb.innerHTML = `You got <span class="text-blue-600">${correct}</span> out of 21 correct!`;
+            fb.classList.remove('hidden');
+            document.getElementById('act2-input').disabled = true;
+            updateAct2UI(); // apply colors
+            checkOverallComplete();
+        }
+
+        // --- Activity 3 (Memorama) ---
+        const memoWords = ["cheese", "coffee", "tea", "soda", "water", "steak", "meat", "bread"];
+        let memoCards = [];
+        let hasFlippedCard = false;
+        let lockBoard = false;
+        let firstCard, secondCard;
+        let memoMatches = 0;
+        let memoMoves = 0;
+
+        function initMemorama() {
+            const grid = document.getElementById('memorama-grid');
+            grid.innerHTML = '';
+            memoCards = [...memoWords, ...memoWords];
+            memoCards.sort(() => 0.5 - Math.random());
+            memoMatches = 0; memoMoves = 0;
+            document.getElementById('memo-moves').textContent = memoMoves;
+            hasFlippedCard = false; lockBoard = false; firstCard = null; secondCard = null;
+
+            memoCards.forEach((word, index) => {
+                const card = document.createElement('div');
+                card.classList.add('memory-card');
+                card.dataset.word = word;
+                card.innerHTML = `
+                    <div class="memory-card-inner">
+                        <div class="memory-card-front">?</div>
+                        <div class="memory-card-back">${word.toUpperCase()}</div>
+                    </div>
+                `;
+                card.addEventListener('click', flipCard);
+                grid.appendChild(card);
+            });
+            if(scores.act3.done) document.getElementById('btn-check-3').classList.replace('bg-gray-400', 'bg-green-500');
+            scores.act3.done = false;
+            document.getElementById('btn-check-3').disabled = false;
+            document.getElementById('feedback-3').classList.add('hidden');
+        }
+
+        function flipCard() {
+            if (lockBoard) return;
+            if (this === firstCard) return;
+            this.classList.add('flipped');
+            if (!hasFlippedCard) { hasFlippedCard = true; firstCard = this; return; }
+            secondCard = this;
+            checkForMatch();
+        }
+
+        function checkForMatch() {
+            memoMoves++;
+            document.getElementById('memo-moves').textContent = memoMoves;
+            let isMatch = firstCard.dataset.word === secondCard.dataset.word;
+            isMatch ? disableCards() : unflipCards();
+        }
+
+        function disableCards() {
+            firstCard.removeEventListener('click', flipCard);
+            secondCard.removeEventListener('click', flipCard);
+            firstCard.classList.add('matched');
+            secondCard.classList.add('matched');
+            memoMatches++;
+            resetBoard();
+        }
+
+        function unflipCards() {
+            lockBoard = true;
+            setTimeout(() => {
+                firstCard.classList.remove('flipped');
+                secondCard.classList.remove('flipped');
+                resetBoard();
+            }, 1000);
+        }
+
+        function resetBoard() { [hasFlippedCard, lockBoard] = [false, false]; [firstCard, secondCard] = [null, null]; }
+
+        function checkActivity3() {
+            scores.act3.correct = memoMatches;
+            scores.act3.done = true;
+            document.getElementById('btn-check-3').disabled = true;
+            document.getElementById('btn-check-3').classList.replace('bg-green-500', 'bg-gray-400');
+            const fb = document.getElementById('feedback-3');
+            fb.innerHTML = `You found <span class="text-blue-600">${memoMatches}</span> out of 8 pairs in ${memoMoves} moves.`;
+            fb.classList.remove('hidden');
+            checkOverallComplete();
+        }
+        initMemorama();
+
+        // --- Activity 4 ---
+        function checkActivity4() {
+            const selects = document.querySelectorAll('.act4-select');
+            let correct = 0;
+            selects.forEach(sel => {
+                sel.disabled = true;
+                if(sel.value === 'correct') {
+                    correct++;
+                    sel.classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+                } else {
+                    sel.classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+                }
+            });
+            scores.act4.correct = correct;
+            scores.act4.done = true;
+            document.getElementById('btn-check-4').disabled = true;
+            document.getElementById('btn-check-4').classList.replace('bg-green-500', 'bg-gray-400');
+            const fb = document.getElementById('feedback-4');
+            fb.innerHTML = `You got <span class="text-blue-600">${correct}</span> out of 3 questions correct!`;
+            fb.classList.remove('hidden');
+            checkOverallComplete();
+        }
+
+        // --- Activity 5 ---
+        const act5Verbs = ["eat", "drink", "cook", "cut", "buy", "serve", "make"]; // Allowed verbs
+        const act5Images = [2,3,4,5,6,7,8];
+        
+        function initActivity5() {
+            const container = document.getElementById('act5-container');
+            act5Images.forEach((imgNum, i) => {
+                const imgName = `image${imgNum}.jpg`;
+                const wrapper = document.createElement('div');
+                wrapper.className = "flex flex-col md:flex-row items-center gap-4 bg-orange-50 p-4 rounded border border-orange-200";
+                wrapper.innerHTML = `
+                    <img src="${imgName}" class="w-32 h-32 object-contain rounded shadow bg-white" onerror="this.onerror=null; this.src=getSvgPlaceholder('Img ${imgNum}', '%23fca5a5')">
+                    <div class="flex-1 w-full">
+                        <label class="font-bold text-gray-700 block mb-1">Sentence ${i+1}:</label>
+                        <input type="text" class="act5-input w-full p-2 border rounded focus:ring-2 focus:ring-orange-500 outline-none" placeholder="Write a sentence with a verb...">
+                    </div>
+                `;
+                container.appendChild(wrapper);
+            });
+        }
+        
+        function checkActivity5() {
+            const inputs = document.querySelectorAll('.act5-input');
+            let correct = 0;
+            inputs.forEach(input => {
+                input.disabled = true;
+                const val = input.value.toLowerCase();
+                // Simple validation: must be at least 3 words, and contain one of the verbs
+                const wordCount = val.split(" ").filter(w=>w.trim().length>0).length;
+                const hasVerb = act5Verbs.some(v => val.includes(v));
+                if(wordCount >= 3 && hasVerb) {
+                    correct++;
+                    input.classList.add('bg-green-50', 'border-green-500');
+                } else {
+                    input.classList.add('bg-red-50', 'border-red-500');
+                }
+            });
+            scores.act5.correct = correct;
+            scores.act5.done = true;
+            document.getElementById('btn-check-5').disabled = true;
+            document.getElementById('btn-check-5').classList.replace('bg-green-500', 'bg-gray-400');
+            const fb = document.getElementById('feedback-5');
+            fb.innerHTML = `You wrote <span class="text-blue-600">${correct}</span> out of 7 valid sentences!`;
+            fb.classList.remove('hidden');
+            checkOverallComplete();
+        }
+        initActivity5();
+
+        // --- Activity 6 (Puzzle) ---
+        let puzzleTimerInterval;
+        let puzzleTime = 0;
+        let puzzleOrder = [];
+        let puzzleActive = false;
+        let firstPuzzlePiece = null;
+
+        function initPuzzleGrid() {
+            const container = document.getElementById('puzzle-container');
+            container.innerHTML = '';
+            puzzleOrder = [];
+            for(let i=0; i<16; i++) {
+                puzzleOrder.push(i);
+                const piece = document.createElement('div');
+                piece.className = 'puzzle-piece';
+                piece.dataset.index = i;
+                piece.dataset.pos = i;
+                // Calculate background position (4x4 grid)
+                const x = (i % 4) * 33.333;
+                const y = Math.floor(i / 4) * 33.333;
+                piece.style.backgroundPosition = `${x}% ${y}%`;
+                piece.addEventListener('click', handlePuzzleClick);
+                container.appendChild(piece);
+            }
+        }
+
+        function startPuzzle() {
+            document.getElementById('btn-start-puzzle').classList.add('hidden');
+            document.getElementById('puzzle-timer').classList.remove('hidden');
+            const container = document.getElementById('puzzle-container');
+            container.classList.remove('pointer-events-none', 'opacity-50');
+            puzzleActive = true;
+            puzzleTime = 0;
+            
+            // Scramble
+            puzzleOrder.sort(() => Math.random() - 0.5);
+            updatePuzzleDOM();
+            
+            puzzleTimerInterval = setInterval(() => {
+                if(!puzzleActive) return;
+                puzzleTime++;
+                document.getElementById('timer-sec').textContent = puzzleTime;
+            }, 1000);
+        }
+
+        function updatePuzzleDOM() {
+            const container = document.getElementById('puzzle-container');
+            const pieces = Array.from(container.children);
+            pieces.forEach(p => container.removeChild(p));
+            puzzleOrder.forEach(idx => {
+                const piece = pieces.find(p => parseInt(p.dataset.index) === idx);
+                container.appendChild(piece);
+            });
+        }
+
+        function handlePuzzleClick(e) {
+            if(!puzzleActive) return;
+            const piece = e.target;
+            if(!firstPuzzlePiece) {
+                firstPuzzlePiece = piece;
+                piece.style.opacity = "0.6";
+            } else {
+                const idx1 = puzzleOrder.indexOf(parseInt(firstPuzzlePiece.dataset.index));
+                const idx2 = puzzleOrder.indexOf(parseInt(piece.dataset.index));
+                // swap in array
+                [puzzleOrder[idx1], puzzleOrder[idx2]] = [puzzleOrder[idx2], puzzleOrder[idx1]];
+                firstPuzzlePiece.style.opacity = "1";
+                firstPuzzlePiece = null;
+                updatePuzzleDOM();
+            }
+        }
+
+        function checkActivity6() {
+            puzzleActive = false;
+            clearInterval(puzzleTimerInterval);
+            let correct = true;
+            for(let i=0; i<16; i++){
+                if(puzzleOrder[i] !== i) correct = false;
+            }
+            scores.act6.correct = correct ? 1 : 0;
+            scores.act6.done = true;
+            
+            document.getElementById('puzzle-container').classList.add('pointer-events-none');
+            document.getElementById('btn-check-6').disabled = true;
+            document.getElementById('btn-check-6').classList.replace('bg-green-500', 'bg-gray-400');
+            
+            const fb = document.getElementById('feedback-6');
+            if(correct) fb.innerHTML = `Awesome! Puzzle solved in <span class="text-blue-600">${puzzleTime}</span> seconds!`;
+            else fb.innerHTML = `Puzzle incomplete, but nice try! Time: ${puzzleTime}s.`;
+            fb.classList.remove('hidden');
+            checkOverallComplete();
+        }
+        initPuzzleGrid();
+
+        // --- Activity 7 (Scrambled Sentences) ---
+        const act7Data = [
+            { id: 1, target: "We eat food in the restaurant.", words: ["food", "restaurant.", "the", "We", "in", "eat"] },
+            { id: 2, target: "I like to eat meat and bread.", words: ["eat", "bread.", "like", "meat", "I", "and", "to"] },
+            { id: 3, target: "He drinks water and soda.", words: ["soda.", "He", "and", "drinks", "water"] },
+            { id: 4, target: "She wants orange juice and coffee.", words: ["juice", "wants", "She", "orange", "coffee.", "and"] },
+            { id: 5, target: "They cook chicken and rice.", words: ["and", "cook", "rice.", "chicken", "They"] },
+            { id: 6, target: "The food is very good.", words: ["very", "is", "The", "good.", "food"] },
+            { id: 7, target: "I eat chicken in the restaurant.", words: ["in", "chicken", "restaurant.", "the", "eat", "I"] },
+            { id: 8, target: "We drink cold water.", words: ["cold", "We", "drink", "water."] }
+        ];
+
+        function initActivity7() {
+            const container = document.getElementById('act7-container');
+            act7Data.forEach(item => {
+                const wrapper = document.createElement('div');
+                wrapper.className = "bg-orange-50 p-4 rounded border border-orange-200";
+                
+                // Audio button
+                const btnAudio = document.createElement('button');
+                btnAudio.className = "float-right text-2xl bg-white rounded-full w-10 h-10 shadow flex items-center justify-center hover:bg-gray-10";
+                btnAudio.innerText = "🔊";
+                btnAudio.onclick = () => {
+                    const ut = new SpeechSynthesisUtterance(item.target);
+                    speechSynthesis.speak(ut);
+                };
+                
+                const title = document.createElement('p');
+                title.className = "font-bold mb-2 text-gray-700";
+                title.innerText = `Sentence ${item.id}:`;
+                
+                const dropZone = document.createElement('div');
+                dropZone.className = "act7-drop flex flex-wrap gap-2 min-h-[50px] p-2 bg-white border-2 border-dashed border-gray-300 rounded mb-3";
+                dropZone.dataset.id = item.id;
+                
+                const wordBank = document.createElement('div');
+                wordBank.className = "act7-bank flex flex-wrap gap-2";
+                wordBank.dataset.id = item.id;
+                
+                item.words.forEach(w => {
+                    const wordBtn = document.createElement('button');
+                    wordBtn.className = "word-bank-btn bg-blue-100 hover:bg-blue-200 text-blue-800 font-semibold py-1 px-3 rounded shadow-sm border border-blue-300";
+                    wordBtn.innerText = w;
+                    wordBtn.onclick = function() {
+                        if(this.parentElement === wordBank) dropZone.appendChild(this);
+                        else wordBank.appendChild(this);
+                    };
+                    wordBank.appendChild(wordBtn);
+                });
+                
+                wrapper.appendChild(btnAudio);
+                wrapper.appendChild(title);
+                wrapper.appendChild(dropZone);
+                wrapper.appendChild(wordBank);
+                container.appendChild(wrapper);
+            });
+        }
+
+        function checkActivity7() {
+            let correct = 0;
+            const drops = document.querySelectorAll('.act7-drop');
+            drops.forEach(drop => {
+                const id = parseInt(drop.dataset.id);
+                const target = act7Data.find(d => d.id === id).target;
+                const userSentence = Array.from(drop.children).map(btn => btn.innerText).join(" ");
+                
+                if(userSentence === target) {
+                    correct++;
+                    drop.classList.add('border-green-500', 'bg-green-50');
+                } else {
+                    drop.classList.add('border-red-500', 'bg-red-50');
+                }
+                // disable buttons
+                const allBtns = drop.parentElement.querySelectorAll('.word-bank-btn');
+                allBtns.forEach(btn => btn.disabled = true);
+            });
+            
+            scores.act7.correct = correct;
+            scores.act7.done = true;
+            document.getElementById('btn-check-7').disabled = true;
+            document.getElementById('btn-check-7').classList.replace('bg-green-500', 'bg-gray-400');
+            const fb = document.getElementById('feedback-7');
+            fb.innerHTML = `You built <span class="text-blue-600">${correct}</span> out of 8 sentences correctly!`;
+            fb.classList.remove('hidden');
+            checkOverallComplete();
+        }
+        initActivity7();
+
+        // --- Activity 8 (Evaluation) ---
+        function checkActivity8() {
+            const ev1 = document.querySelector('input[name="ev1"]:checked');
+            const ev2 = document.querySelector('input[name="ev2"]:checked');
+            const ev3 = document.querySelector('input[name="ev3"]:checked');
+            if(!ev1 || !ev2 || !ev3) {
+                alert("Please answer all 3 evaluation questions."); return;
+            }
+            // disable radios
+            document.querySelectorAll('#act8-eval input[type="radio"]').forEach(r => r.disabled = true);
+            scores.act8.correct = 1; // Mark complete
+            scores.act8.done = true;
+            
+            document.getElementById('btn-check-8').disabled = true;
+            document.getElementById('btn-check-8').classList.replace('bg-green-500', 'bg-gray-400');
+            checkOverallComplete();
+        }
+
+        // --- Submit & Results ---
+        function submitWorksheet() {
+            showSection(9); // Results section
+            
+            const name = document.getElementById('student-name').value || "Student";
+            const date = document.getElementById('student-date').value || "Today";
+            document.getElementById('results-student-info').textContent = `${name} | ${date}`;
+
+            // Calculate Overall
+            let totalCorrect = 0;
+            let totalPossible = 0;
+            // Exclude Act 1 and Act 8 from percentages, just tracking completion
+            const trackedActs = ['act2', 'act3', 'act4', 'act5', 'act6', 'act7'];
+            
+            trackedActs.forEach(key => {
+                totalCorrect += scores[key].correct;
+                totalPossible += scores[key].total;
+            });
+            
+            const pct = Math.round((totalCorrect / totalPossible) * 100) || 0; // fallback to 0 if totally skipped
+            document.getElementById('overall-score-display').textContent = `${pct}%`;
+
+            // Setup Details UI
+            const detailContainer = document.getElementById('detailed-scores');
+            detailContainer.innerHTML = '';
+            const labels = ['Act 2: Vocab', 'Act 3: Memory', 'Act 4: Reading', 'Act 5: Sentences', 'Act 6: Puzzle', 'Act 7: Grammar'];
+            const dataPct = [];
+            
+            trackedActs.forEach((key, i) => {
+                const s = scores[key];
+                const scorePct = Math.round((s.correct / s.total)*100) || 0;
+                dataPct.push(scorePct);
+                detailContainer.innerHTML += `
+                    <div class="bg-gray-50 p-3 rounded flex justify-between border-l-4 ${scorePct >= 70 ? 'border-green-500' : 'border-red-500'}">
+                        <span>${labels[i]}</span>
+                        <span class="${scorePct >= 70 ? 'text-green-600' : 'text-red-600'}">${s.correct}/${s.total} (${scorePct}%)</span>
+                    </div>
+                `;
+            });
+
+            // Draw Chart
+            const ctx = document.getElementById('resultsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Score Percentage',
+                        data: dataPct,
+                        backgroundColor: dataPct.map(p => p >= 70 ? 'rgba(74, 222, 128, 0.6)' : 'rgba(248, 113, 113, 0.6)'),
+                        borderColor: dataPct.map(p => p >= 70 ? 'rgba(22, 163, 74, 1)' : 'rgba(220, 38, 38, 1)'),
+                        borderWidth: 2,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, max: 100 } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // Generate 8 Recommendations based on data
+            const recs = [];
+            
+            // 1. Overall logic
+            if(pct >= 90) recs.push("🌟 Excellent overall work! Keep speaking English at home to maintain your amazing level.");
+            else if (pct >= 70) recs.push("👍 Good job overall! Review your mistakes to achieve mastery.");
+            else recs.push("📚 You need more practice with this unit. Don't worry, keep practicing daily!");
+
+            // 2. Act 2 (Vocab spelling)
+            if((scores.act2.correct/scores.act2.total) < 0.8) recs.push("✍️ Practice spelling food vocabulary words. Write them down 3 times each.");
+            else recs.push("🏆 Great spelling! Try learning 5 new food words not on this list.");
+
+            // 3. Act 3 (Memory)
+            if((scores.act3.correct/scores.act3.total) < 1.0) recs.push("🧠 Play memory games with flashcards to quickly recall food vocabulary.");
+            else recs.push("🚀 Perfect memory! Your vocabulary recall is very fast.");
+
+            // 4. Act 4 (Reading)
+            if(scores.act4.correct < 3) recs.push("📖 Read short stories about food in English. Underline words you don't know.");
+            else recs.push("📚 Excellent reading comprehension. Try reading A2 level texts next!");
+
+            // 5. Act 5 (Writing Sentences)
+            if((scores.act5.correct/scores.act5.total) < 0.8) recs.push("✏️ Practice writing complete sentences combining a verb (eat, drink) and a food noun.");
+            else recs.push("🖋️ Good sentence writing. Try adding adjectives next time (e.g., 'I eat a sweet red apple').");
+
+            // 6. Act 6 (Puzzle / Visuospatial)
+            if(scores.act6.correct === 0) recs.push("🧩 Take your time analyzing images and parts. Observation helps in learning contexts.");
+            else recs.push("🔍 Great visual skills solving the image puzzle!");
+
+            // 7. Act 7 (Grammar / Sentence Structure)
+            if((scores.act7.correct/scores.act7.total) < 0.8) recs.push("🏗️ Review English sentence structure: Subject + Verb + Object (e.g., 'I eat chicken').");
+            else recs.push("✅ Perfect grammar structure! Your simple present tense sentences are correct.");
+
+            // 8. Self Eval based
+            const ev1Node = document.querySelector('input[name="ev1"]:checked');
+            const evalValue = ev1Node ? ev1Node.value : 3;
+            if(evalValue <= 3) recs.push("💬 Since you felt unsure about the vocabulary, ask Mr. Rocha for extra flashcards!");
+            else recs.push("😎 You feel confident! Help a classmate who might be struggling with these words.");
+
+            const ul = document.getElementById('recommendations-list');
+            ul.innerHTML = '';
+            recs.forEach(r => {
+                const li = document.createElement('li');
+                li.innerText = r;
+                ul.appendChild(li);
+            });
+        }
+    </script>
+</body>
+</html>
